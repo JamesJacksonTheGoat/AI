@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portfolio — Wellness For Black Women</title>
+  <link href="style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <h1 class="logo">Wellness For Black Women</h1>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">☰</button>
+      <nav id="site-nav" class="navbar" aria-label="Main navigation">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h2 class="hero-title">Helping Black women live longer, healthier, happier lives</h2>
+        <p class="hero-sub">Resources, awareness, and community-driven projects focused on Black women's wellness.</p>
+        <a class="btn" href="#projects">See Projects</a>
+      </div>
+    </section>
+
+    <section id="about" class="about container">
+      <h2>About Me</h2>
+      <p class="lead">I'm a community health advocate and web creator who builds resources and campaigns that center Black women's experiences. I combine research, design, and outreach to create projects that inform and empower.</p>
+    </section>
+
+    <section id="projects" class="projects container">
+      <h2>Projects</h2>
+      <div class="grid">
+        <article class="card">
+          <img class="project-img" src="Assets/project1.jpg" alt="Project 1 screenshot">
+          <div class="card-body">
+            <h3>Project One</h3>
+            <p>A community resource hub with vetted health articles and local support groups.</p>
+            <a class="btn" href="#" target="_blank" rel="noopener">View</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <img class="project-img" src="Assets/project2.jpg" alt="Project 2 screenshot">
+          <div class="card-body">
+            <h3>Project Two</h3>
+            <p>An awareness campaign with printable materials and social media toolkits.</p>
+            <a class="btn" href="#" target="_blank" rel="noopener">View</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <img class="project-img" src="Assets/project3.jpg" alt="Project 3 screenshot">
+          <div class="card-body">
+            <h3>Project Three</h3>
+            <p>A local workshop series that connects clinicians with community leaders.</p>
+            <a class="btn" href="#" target="_blank" rel="noopener">View</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="contact container">
+      <h2>Contact</h2>
+      <p>If you'd like to collaborate or learn more, send a message or email directly.</p>
+      <form id="contact-form">
+        <label>
+          <span>Name</span>
+          <input type="text" name="name" required />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" required />
+        </label>
+        <label>
+          <span>Message</span>
+          <textarea name="message" rows="5" required></textarea>
+        </label>
+        <button class="btn" type="submit">Send</button>
+      </form>
+      <p class="note">Or email: <a href="mailto:hello@example.com">hello@example.com</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year"></span> Wellness For Black Women — Built with care.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const navToggle = document.querySelector('.nav-toggle');
+    const siteNav = document.getElementById('site-nav');
+    navToggle.addEventListener('click', () => {
+      const expanded = navToggle.getAttribute('aria-expanded') === 'true' || false;
+      navToggle.setAttribute('aria-expanded', !expanded);
+      siteNav.classList.toggle('open');
+    });
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href.length > 1) {
+          e.preventDefault();
+          document.querySelector(href).scrollIntoView({ behavior: 'smooth' });
+          if (siteNav.classList.contains('open')) {
+            siteNav.classList.remove('open');
+            navToggle.setAttribute('aria-expanded', false);
+          }
+        }
+      });
+    });
+    const form = document.getElementById('contact-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Thanks! Your message was submitted (demo).');
+      form.reset();
+    });
+  </script>
+</body>
+</html>

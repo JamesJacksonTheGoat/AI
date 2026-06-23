@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-pEOf4iHxtbJQxF8QKY5QpYQ6d+fP4DxJ9nM53Ux3w3xK6CqQa2A9KyyRAlwlyN3c" crossorigin="anonymous">
+  <style>
+    [v-cloak] { display: none; }
+
+    /* ── Animated background orbs ── */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .bg-orbs span {
+      position: absolute;
+      display: block;
+      width: 30vmin;
+      height: 30vmin;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: orbFloat 18s ease-in-out infinite alternate;
+    }
+    .bg-orbs .orb1 {
+      top: -10%;
+      left: -5%;
+      width: 50vmin;
+      height: 50vmin;
+      background: #667eea;
+      animation-duration: 22s;
+    }
+    .bg-orbs .orb2 {
+      bottom: -10%;
+      right: -5%;
+      width: 45vmin;
+      height: 45vmin;
+      background: #764ba2;
+      animation-duration: 26s;
+      animation-delay: -6s;
+    }
+    .bg-orbs .orb3 {
+      top: 40%;
+      left: 50%;
+      width: 35vmin;
+      height: 35vmin;
+      background: #e040fb;
+      animation-duration: 20s;
+      animation-delay: -12s;
+    }
+    @keyframes orbFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      33%  { transform: translate(4vw, -3vh) scale(1.1); }
+      66%  { transform: translate(-3vw, 4vh) scale(0.9); }
+      100% { transform: translate(2vw, -2vh) scale(1.05); }
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-kerning: normal;
+      letter-spacing: 0.02em;
+    }
+    .card-body { min-height: 180px; }
+    .missed-list li { margin-bottom: .5rem; }
+    .quiz-card {
+      border: none;
+      border-radius: 1.25rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+    }
+    .quiz-card .card-body {
+      padding: 2.5rem;
+    }
+    .badge-score {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: .5rem 1rem;
+      border-radius: 2rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: .75rem;
+      font-weight: 600;
+      padding: .75rem 1.5rem;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, .4);
+    }
+    .btn-success {
+      border-radius: .75rem;
+      font-weight: 600;
+      padding: .75rem 1.5rem;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-success:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(25, 135, 84, .3);
+    }
+    .btn-danger {
+      border-radius: .75rem;
+      font-weight: 600;
+      padding: .75rem 1.5rem;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-danger:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, .3);
+    }
+    .btn-lg {
+      border-radius: .75rem;
+      font-weight: 600;
+      padding: .75rem 1.5rem;
+    }
+    .question-card {
+      border: none;
+      border-radius: 1rem;
+      background: #f8f9ff;
+    }
+    .question-card .card-text {
+      letter-spacing: 0.01em;
+      line-height: 1.5;
+    }
+    .answer-alert {
+      border: none;
+      border-radius: .75rem;
+      background: #e8ecff;
+      color: #302b63;
+      font-weight: 500;
+    }
+    .footer-text {
+      color: rgba(255, 255, 255, .5);
+      font-size: .85rem;
+    }
+
+    /* ── Floating dot particles ── */
+    #dot-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: auto;
+      cursor: crosshair;
+      display: block;
+    }
+
+    /* ── Bonus toast ── */
+    .bonus-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      color: #1a1a2e;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 28px;
+      border-radius: 50px;
+      box-shadow: 0 8px 30px rgba(255, 215, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transform: translateX(-50%) translateY(-20px);
+      transition: opacity .4s ease, transform .4s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .bonus-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .bonus-icon {
+      font-size: 1.4rem;
+      animation: bonusPulse 1s ease-in-out infinite;
+    }
+    @keyframes bonusPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+
+    .bonus-badge {
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      color: #1a1a2e;
+      font-weight: 700;
+      padding: .25rem .75rem;
+      border-radius: 2rem;
+      font-size: .85rem;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="dot-canvas"></canvas>
+
+  <!-- Bonus toast notification -->
+  <div id="bonus-toast" class="bonus-toast">
+    <span class="bonus-icon">⭐</span>
+    <span>Golden bonus dot appeared! Click it for extra points!</span>
+  </div>
+
+  <div class="bg-orbs">
+    <span class="orb1"></span>
+    <span class="orb2"></span>
+    <span class="orb3"></span>
+  </div>
+  <div id="app" class="py-5 position-relative" v-cloak style="z-index: 1;">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card quiz-card shadow-lg">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h1 class="h4 mb-0 fw-bold" style="color: #302b63;">Flashcard Quiz</h1>
+                  <p class="text-muted mb-0" style="font-size: .9rem;">Learn by reviewing cards and tracking what you missed.</p>
+                </div>
+                <div>
+                  <span class="badge badge-score">Score: {{ displayScore }}</span>
+                </div>
+              </div>
+
+              <div v-if="error" class="alert alert-danger">
+                {{ error }}
+              </div>
+
+              <div v-else-if="loading" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-3 mb-0">Loading cards...</p>
+              </div>
+
+              <div v-else>
+                <template v-if="completed">
+                  <div class="text-center py-4">
+                    <h2 class="mb-3">Quiz Complete</h2>
+                    <p class="lead">You scored {{ completionState.score }} / {{ completionState.total }}</p>
+                    <button class="btn btn-success btn-lg" @click="restart">Restart</button>
+                  </div>
+                  <div v-if="completionState.missed.length" class="mt-4">
+                    <h5>Missed Questions</h5>
+                    <ul class="list-group missed-list">
+                      <li class="list-group-item" v-for="(question, index) in completionState.missed" :key="index">
+                        {{ question }}
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+
+                <template v-else>
+                  <div class="mb-3 text-end text-muted">
+                    Question {{ currentIndex + 1 }} of {{ total }}
+                  </div>
+                  <div class="card question-card mb-4">
+                    <div class="card-body">
+                      <h5 class="card-title fw-semibold" style="color: #302b63;">Question</h5>
+                      <p class="card-text fs-5 mb-0">{{ currentCard.question }}</p>
+                      <div v-if="answerVisible" class="mt-4">
+                        <h6 class="mb-2 fw-semibold" style="color: #302b63;">Answer</h6>
+                        <div class="alert answer-alert py-3 mb-0">{{ currentCard.answer }}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-grid gap-3">
+                    <button v-if="!answerVisible" class="btn btn-primary btn-lg" @click="showAnswer">Show Answer</button>
+                    <div v-else class="d-flex gap-2 flex-column flex-sm-row">
+                      <button class="btn btn-success flex-fill" @click="markAnswer(true)">Got it</button>
+                      <button class="btn btn-danger flex-fill" @click="markAnswer(false)">Missed</button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center footer-text mt-3">
+            Built with Vue 3, Bootstrap 5, and PapaParse.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.4.4/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script>
+    // ── Floating dot particles ──
+    const canvas = document.getElementById('dot-canvas');
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+    let animId = null;
+
+    const COLORS = ['#667eea', '#764ba2', '#e040fb', '#00e5ff', '#ff6f91', '#ffd54f', '#69f0ae', '#ff8a65'];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function randomDot(x, y) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.3 + Math.random() * 0.7;
+      return {
+        x: x ?? Math.random() * canvas.width,
+        y: y ?? Math.random() * canvas.height,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: 3 + Math.random() * 5,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      };
+    }
+
+    function spawnBurst(cx, cy, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+        const speed = 1 + Math.random() * 2;
+        dots.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 2 + Math.random() * 4,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        });
+      }
+    }
+
+    // Seed initial dots
+    for (let i = 0; i < 40; i++) {
+      dots.push(randomDot());
+    }
+
+    canvas.addEventListener('click', (e) => {
+      // Check if golden dot was clicked
+      if (goldenDot && goldenDot.active) {
+        const dx = e.clientX - goldenDot.x;
+        const dy = e.clientY - goldenDot.y;
+        if (Math.sqrt(dx * dx + dy * dy) < goldenDot.r + 8) {
+          claimGoldenBonus(e.clientX, e.clientY);
+          return;
+        }
+      }
+      spawnBurst(e.clientX, e.clientY, 18);
+    });
+
+    // ── Golden bonus dot ──
+    let goldenDot = null;
+    let goldenDotTimer = null;
+    let goldenCallbacks = { onClaim: null };
+
+    function spawnGoldenDot() {
+      const margin = 80;
+      goldenDot = {
+        x: margin + Math.random() * (canvas.width - margin * 2),
+        y: margin + Math.random() * (canvas.height - margin * 2),
+        r: 14,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        pulse: 0,
+        active: true,
+      };
+      // Show notification
+      const toast = document.getElementById('bonus-toast');
+      if (toast) {
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 5000);
+      }
+    }
+
+    function claimGoldenBonus(cx, cy) {
+      if (!goldenDot || !goldenDot.active) return;
+      goldenDot.active = false;
+      // Big explosion
+      spawnBurst(cx, cy, 120);
+      // Extra ring burst
+      for (let ring = 0; ring < 3; ring++) {
+        setTimeout(() => {
+          spawnBurst(cx, cy, 40);
+        }, ring * 80);
+      }
+      if (goldenCallbacks.onClaim) goldenCallbacks.onClaim();
+      // Schedule next golden dot
+      if (goldenDotTimer) clearTimeout(goldenDotTimer);
+      goldenDotTimer = setTimeout(spawnGoldenDot, 60000);
+    }
+
+    function startGoldenDotTimer() {
+      goldenDotTimer = setTimeout(spawnGoldenDot, 60000);
+    }
+
+    window.setAllDotsColor = function(color) {
+      for (const d of dots) {
+        d.color = color;
+      }
+    };
+
+    window.resetDotColors = function() {
+      for (const d of dots) {
+        d.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      }
+    };
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = dots.length - 1; i >= 0; i--) {
+        const d = dots[i];
+        d.x += d.vx;
+        d.y += d.vy;
+        // Bounce off edges
+        if (d.x < 0 || d.x > canvas.width) d.vx *= -1;
+        if (d.y < 0 || d.y > canvas.height) d.vy *= -1;
+        // Clamp
+        d.x = Math.max(0, Math.min(canvas.width, d.x));
+        d.y = Math.max(0, Math.min(canvas.height, d.y));
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.fill();
+      }
+
+      // ── Golden bonus dot ──
+      if (goldenDot && goldenDot.active) {
+        goldenDot.x += goldenDot.vx;
+        goldenDot.y += goldenDot.vy;
+        if (goldenDot.x < 0 || goldenDot.x > canvas.width) goldenDot.vx *= -1;
+        if (goldenDot.y < 0 || goldenDot.y > canvas.height) goldenDot.vy *= -1;
+        goldenDot.x = Math.max(0, Math.min(canvas.width, goldenDot.x));
+        goldenDot.y = Math.max(0, Math.min(canvas.height, goldenDot.y));
+
+        goldenDot.pulse += 0.04;
+        const glow = 6 + Math.sin(goldenDot.pulse) * 3;
+
+        // Outer glow
+        const grad = ctx.createRadialGradient(goldenDot.x, goldenDot.y, goldenDot.r - 4, goldenDot.x, goldenDot.y, goldenDot.r + glow);
+        grad.addColorStop(0, 'rgba(255, 215, 0, 0.6)');
+        grad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+        ctx.beginPath();
+        ctx.arc(goldenDot.x, goldenDot.y, goldenDot.r + glow, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Golden dot
+        ctx.beginPath();
+        ctx.arc(goldenDot.x, goldenDot.y, goldenDot.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd700';
+        ctx.fill();
+        ctx.strokeStyle = '#ffaa00';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Star shine
+        ctx.beginPath();
+        ctx.arc(goldenDot.x - 4, goldenDot.y - 4, 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fill();
+      }
+
+      animId = requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+  <script>
+    const STORAGE_KEY = 'flashcardQuizResult';
+
+    const app = Vue.createApp({
+      data() {
+        return {
+          cards: [],
+          currentIndex: 0,
+          answerVisible: false,
+          score: 0,
+          total: 0,
+          completed: false,
+          completionState: { score: 0, total: 0, missed: [] },
+          loading: true,
+          error: null,
+          bonusScore: 0,
+        };
+      },
+      computed: {
+        currentCard() {
+          return this.cards[this.currentIndex] || { question: '', answer: '' };
+        },
+        displayScore() {
+          const bonus = this.bonusScore > 0 ? ` <span class="bonus-badge">+${this.bonusScore} bonus</span>` : '';
+          return `${this.score}/${this.total}${bonus}`;
+        },
+      },
+      methods: {
+        loadSavedResult() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed.score !== 'number' || typeof parsed.total !== 'number' || !Array.isArray(parsed.missed)) {
+              return null;
+            }
+            return parsed;
+          } catch (err) {
+            return null;
+          }
+        },
+        saveResult() {
+          const state = {
+            score: this.score,
+            total: this.total,
+            missed: this.completionState.missed,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        },
+        clearSavedResult() {
+          localStorage.removeItem(STORAGE_KEY);
+        },
+        loadCards() {
+          Papa.parse('cards.csv', {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            transformHeader: header => header.trim().toLowerCase(),
+            complete: (results) => {
+              const rows = (results.data || []).map(row => ({
+                question: (row.question || '').trim(),
+                answer: (row.answer || '').trim(),
+              })).filter(item => item.question && item.answer);
+              if (!rows.length) {
+                this.error = 'No valid cards found in cards.csv.';
+              } else {
+                this.cards = rows;
+                this.total = rows.length;
+                const saved = this.loadSavedResult();
+                if (saved) {
+                  this.completed = true;
+                  this.completionState = saved;
+                  this.score = saved.score;
+                }
+              }
+              this.loading = false;
+            },
+            error: (err) => {
+              this.error = 'Unable to load cards.csv. Please make sure the file is present in the same folder as index.html.';
+              this.loading = false;
+            },
+          });
+        },
+        showAnswer() {
+          this.answerVisible = true;
+          window.resetDotColors();
+        },
+        markAnswer(gotIt) {
+          if (!this.answerVisible) return;
+          if (gotIt) {
+            this.score += 1;
+            window.setAllDotsColor('#4caf50');
+          } else {
+            this.completionState.missed.push(this.currentCard.question);
+            window.setAllDotsColor('#f44336');
+          }
+          if (this.currentIndex + 1 >= this.total) {
+            this.finishQuiz();
+            return;
+          }
+          this.currentIndex += 1;
+          this.answerVisible = false;
+        },
+        finishQuiz() {
+          this.completed = true;
+          this.completionState.score = this.score;
+          this.completionState.total = this.total;
+          this.saveResult();
+        },
+        restart() {
+          this.clearSavedResult();
+          this.currentIndex = 0;
+          this.answerVisible = false;
+          this.score = 0;
+          this.completed = false;
+          this.completionState = { score: 0, total: this.total, missed: [] };
+          window.resetDotColors();
+        },
+      },
+      mounted() {
+        this.loadCards();
+      },
+    });
+
+    app.mount('#app');
+  </script>
+</body>
+</html>

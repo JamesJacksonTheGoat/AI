@@ -1,0 +1,39 @@
+/* The code below puts the title of the website in the center */
+.title { 
+    text-align: center;
+}
+
+/* The code below adds a white background-color and black text color for the body of the page. */
+body {
+    color: rgb(245, 137, 21);
+    text-align: center;
+    background-color: rgb(0, 0, 0);
+}
+
+
+/* The code below adds a black background-color and white text color for each section heading. */
+.section {
+    color:rgb(255, 255, 255);
+    text-align: center;
+    background-color: rgb(162, 32, 169);
+}
+.img{
+    width: 1000px;
+    height: 700px;
+    display:block;
+    margin: 0 auto;
+}
+body{
+    background-color: indigo;}
+
+    h2{
+        font-size: 100px;
+         font-family: 'Times New Roman', serif;
+    }
+    
+        h1{border: 4px solid rgb(255, 255, 255);
+        padding: 20px;
+    margin-bottom: 200px;
+    background-clip:padding-box;
+font-size: 40px;} 
+
